@@ -214,10 +214,18 @@ export class DeyeCloudPowerFlowCard extends LitElement {
     };
     const power = (w: number | null) => formatPower(w, locale, o.showSign);
     const present = this._presence;
-    // The generator is opt-in: shown only when configured (or when a demo scenario has one).
+    // The generator is opt-in (configured, or in a demo scenario) and shown only while it runs:
+    // at 0 W (or below min_flow_w) it disappears and PV / battery lines return to their places.
+    const generatorRunning = flows.generator !== 'none';
     const visible = (id: LineId) =>
-      !o.hidden[id] && (id === 'generator' ? (present?.generator ?? data.generator !== undefined) : (present?.[id] ?? true));
+      !o.hidden[id] &&
+      (id === 'generator'
+        ? (present?.generator ?? data.generator !== undefined) && generatorRunning
+        : (present?.[id] ?? true));
     const withGenerator = visible('generator');
+    // A node without flow is dimmed together with its line.
+    const pvIdle = data.pv === null || data.pv <= 0 || data.pv < min;
+    const dimLine: Partial<Record<LineId, boolean>> = { pv: pvIdle, load: offGrid };
 
     const pv = power(data.pv);
     const grid = power(data.grid);
@@ -276,7 +284,7 @@ export class DeyeCloudPowerFlowCard extends LitElement {
       >
         ${lineIds
           .filter(visible)
-          .map((id) => renderLine(id, linePoints(id, withGenerator), flows[id], id === 'load' && offGrid))}
+          .map((id) => renderLine(id, linePoints(id, withGenerator), flows[id], dimLine[id] === true))}
         ${gridBadge}
         ${visible('pv')
           ? renderNode({
@@ -286,7 +294,7 @@ export class DeyeCloudPowerFlowCard extends LitElement {
               value: pv,
               caption: o.names.pv,
               ...interactive('pv'),
-              dim: data.pv === null || data.pv <= 0 || data.pv < min,
+              dim: pvIdle,
               ariaLabel: `${o.names.pv}: ${valueLabel(pv)}`,
             })
           : nothing}
@@ -298,7 +306,6 @@ export class DeyeCloudPowerFlowCard extends LitElement {
               value: generator,
               caption: o.names.generator,
               ...interactive('generator'),
-              dim: data.generator === null || data.generator === undefined || data.generator <= 0 || data.generator < min,
               ariaLabel: `${o.names.generator}: ${valueLabel(generator)}`,
             })
           : nothing}

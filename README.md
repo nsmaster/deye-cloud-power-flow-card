@@ -44,7 +44,7 @@ grid:
 
 ### Generator
 
-A **Generator** node appears left of the inverter, as in the app, only when `generator.power` is set; the PV and battery lines then move aside to make room for its line. The preset leaves it out because every Deye reports the GEN port, with or without a generator. With ha-solarman (GEN port in generator mode):
+A **Generator** node appears left of the inverter, as in the app, when `generator.power` is set and the generator is running (power at or above `min_flow_w`); the PV and battery lines then move aside to make room for its line. At 0 W the node is hidden. The preset leaves it out because every Deye reports the GEN port, with or without a generator. With ha-solarman (GEN port in generator mode):
 
 ```yaml
 generator:
@@ -154,7 +154,7 @@ Every key takes an entity id. The last column is what `preset: solarman` fills i
 | `load.power` | Grid-side load, W (computed from `grid.power` − `grid.inner_power` if unset) | Load node, Load panel | — |
 | `load.total_power` | All loads, W (computed from UPS + grid-side load if unset) | Load panel (Load Power L1) | — |
 | `load.energy_today`, `load.energy_total` | Load energy today / total | Load panel | `sensor.<prefix>_today_load_consumption`, `_total_load_consumption` |
-| `generator.power` | Generator (GEN port) power, W; shows the Generator node | Generator node, Generator panel | — (see [Generator](#generator)) |
+| `generator.power` | Generator (GEN port) power, W; shows the Generator node while it runs | Generator node, Generator panel | — (see [Generator](#generator)) |
 | `generator.voltage`, `generator.frequency` | Generator voltage, V / frequency, Hz | Generator panel | — |
 | `generator.energy_today`, `generator.energy_total` | Generator energy today / total | Generator panel | — |
 
