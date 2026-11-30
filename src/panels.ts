@@ -49,6 +49,13 @@ export const PANEL_ROWS: Partial<Record<NodeId, readonly RowDef[]>> = {
     { label: 'Current', node: 'battery', key: 'current', kind: 'measure' },
     { label: 'Temperature', node: 'battery', key: 'temperature', kind: 'measure' },
   ],
+  generator: [
+    { label: 'Generator Power', node: 'generator', key: 'power', kind: 'power', fallback: (d) => d.generator ?? null },
+    { label: 'Generator Voltage', node: 'generator', key: 'voltage', kind: 'measure' },
+    { label: 'Generator Frequency', node: 'generator', key: 'frequency', kind: 'measure' },
+    { label: 'Daily Generator', node: 'generator', key: 'energy_today', kind: 'energy' },
+    { label: 'Cumulative Generator', node: 'generator', key: 'energy_total', kind: 'energy' },
+  ],
   load: [
     // "Total Load Power" in the app is the grid-side load (56 W in the recording).
     { label: 'Total Load Power', node: 'load', key: 'power', kind: 'power', fallback: (d) => d.load },

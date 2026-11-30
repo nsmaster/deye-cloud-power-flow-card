@@ -8,10 +8,10 @@ A Home Assistant Lovelace card that shows the power flow of a Deye hybrid invert
 
 ## Features
 
-- Production, Grid, Inverter, Battery, UPS-Load and Load nodes, laid out like the app.
+- Production, Grid, Inverter, Battery, UPS-Load and Load nodes, laid out like the app, plus an optional Generator.
 - Flow direction from the sign of each power; idle lines show no arrow and no dot.
 - On grid / Off grid with a check or cross on the grid line; SOC inside the battery node, coloured by thresholds.
-- Tap Production, Grid, Inverter, Battery or Load for a detail panel; tap a row to open the entity's history (more-info).
+- Tap Production, Grid, Inverter, Battery, Load or Generator for a detail panel; tap a row to open the entity's history (more-info).
 - Missing or unavailable entities show "—"; the update time turns orange when data is stale.
 - `theme: deye` for the app's dark palette, or follow your Home Assistant theme. Works in masonry and sections dashboards.
 
@@ -40,6 +40,19 @@ The preset uses the external CT (`sensor.<prefix>_external_power`) as grid power
 grid:
   power: sensor.inverter_grid_power
   inner_power: null   # null removes a preset entity
+```
+
+### Generator
+
+A **Generator** node appears left of the inverter, as in the app, only when `generator.power` is set; the PV and battery lines then move aside to make room for its line. The preset leaves it out because every Deye reports the GEN port, with or without a generator. With ha-solarman (GEN port in generator mode):
+
+```yaml
+generator:
+  power: sensor.inverter_generator_power
+  voltage: sensor.inverter_generator_voltage
+  frequency: sensor.inverter_generator_frequency
+  energy_today: sensor.inverter_generator_energy_today
+  energy_total: sensor.inverter_generator_energy
 ```
 
 ### Any other source (ESPHome, MQTT, …)
@@ -83,6 +96,7 @@ Rows appear only when their entity is configured (or can be computed).
 | Inverter | Inverter Voltage L1, Output Power L1, Frequency (`inverter.*`) |
 | Battery | Battery Status (`battery.status` or computed), Power, Voltage, Current, Temperature |
 | Load | Total Load Power (grid-side load), Load Power L1 (UPS + grid-side), Load Voltage L1 (`ups.voltage`), Daily / Cumulative Load |
+| Generator | Generator Power, Voltage, Frequency, Daily / Cumulative Generator (`generator.*`) |
 
 UPS-Load has no panel, as in the app.
 
@@ -98,11 +112,11 @@ UPS-Load has no panel, as in the app.
 | `show_sign` | `true` | Show the sign of power, as the app does (`-389.00 W`) |
 | `grid.no_grid_voltage` | `100` | Off grid below this voltage when `grid.status` is not set |
 | `battery.soc_warning` / `battery.soc_critical` | `50` / `20` | SOC colour thresholds |
-| `<node>.name` | — | Custom label (`pv`, `grid`, `battery`, `ups`, `load`) |
+| `<node>.name` | — | Custom label (`pv`, `grid`, `battery`, `ups`, `load`, `generator`) |
 | `<node>.icon` | — | mdi icon instead of the built-in one, e.g. `mdi:solar-power` |
 | `<node>.hidden` | `false` | Hide a node and its line |
 | `<node>.invert` | `false` | Flip the sign of the node's power |
-| `demo` | — | Built-in sample data instead of entities: `day_charge`, `night_discharge`, `export`, `off_grid`, `low_battery`, `offline` |
+| `demo` | — | Built-in sample data instead of entities: `day_charge`, `night_discharge`, `export`, `off_grid`, `generator`, `low_battery`, `offline` |
 
 ### Entities
 
@@ -140,6 +154,9 @@ Every key takes an entity id. The last column is what `preset: solarman` fills i
 | `load.power` | Grid-side load, W (computed from `grid.power` − `grid.inner_power` if unset) | Load node, Load panel | — |
 | `load.total_power` | All loads, W (computed from UPS + grid-side load if unset) | Load panel (Load Power L1) | — |
 | `load.energy_today`, `load.energy_total` | Load energy today / total | Load panel | `sensor.<prefix>_today_load_consumption`, `_total_load_consumption` |
+| `generator.power` | Generator (GEN port) power, W; shows the Generator node | Generator node, Generator panel | — (see [Generator](#generator)) |
+| `generator.voltage`, `generator.frequency` | Generator voltage, V / frequency, Hz | Generator panel | — |
+| `generator.energy_today`, `generator.energy_total` | Generator energy today / total | Generator panel | — |
 
 ### Full example
 
@@ -229,6 +246,17 @@ load:
   energy_total: sensor.inverter_total_load_consumption
   name: Load
   icon: mdi:home-lightning-bolt
+  hidden: false
+  invert: false
+
+generator:                 # the node appears only when power is set
+  power: sensor.inverter_generator_power
+  voltage: sensor.inverter_generator_voltage
+  frequency: sensor.inverter_generator_frequency
+  energy_today: sensor.inverter_generator_energy_today
+  energy_total: sensor.inverter_generator_energy
+  name: Generator
+  icon: mdi:engine
   hidden: false
   invert: false
 ```

@@ -30,6 +30,8 @@ export const NODE_POS: Record<NodeId, Point> = {
   battery: { x: 78, y: 307.5 },
   ups: { x: 196.5, y: 307.5 },
   load: { x: 315, y: 307.5 },
+  /** Shown only when configured; same column as PV and battery, level with the inverter. */
+  generator: { x: 78, y: 185.5 },
 };
 
 /** Offsets of value and caption baselines below a node's bottom edge. */
@@ -75,7 +77,24 @@ export const LINE_POINTS: Record<LineId, readonly Point[]> = {
     { x: 258.5, y: 190.5 },
     { x: INV_RIGHT, y: 190.5 },
   ],
+  generator: [
+    { x: 115, y: 185.5 },
+    { x: INV_LEFT, y: 185.5 },
+  ],
 };
+
+/**
+ * With a generator its line takes the middle of the inverter's left side and
+ * the PV and battery lines move out to ±12 pt, as in the app.
+ */
+const GENERATOR_SPREAD = 12;
+
+export function linePoints(id: LineId, withGenerator: boolean): readonly Point[] {
+  const points = LINE_POINTS[id];
+  if (!withGenerator || (id !== 'pv' && id !== 'battery')) return points;
+  const y = NODE_POS.inverter.y + (id === 'pv' ? -GENERATOR_SPREAD : GENERATOR_SPREAD);
+  return points.map((p, i) => (i >= points.length - 2 ? { x: p.x, y } : p));
+}
 
 /** Grid status badge (check / cross) on the grid line. */
 export const GRID_BADGE: Point = { x: 258.5, y: 119.5 };

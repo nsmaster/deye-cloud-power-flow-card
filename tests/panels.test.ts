@@ -36,7 +36,7 @@ const states: Record<string, RowSource> = {
 const ctx = (overrides: Partial<PanelContext> = {}): PanelContext => ({
   data,
   lookup: (node: NodeId, key: string) => states[`${node}.${key}`] ?? {},
-  invert: { pv: false, grid: false, inverter: false, battery: false, ups: false, load: false },
+  invert: { pv: false, grid: false, inverter: false, battery: false, ups: false, load: false, generator: false },
   minFlowW: 50,
   noGridVoltage: 100,
   showSign: true,

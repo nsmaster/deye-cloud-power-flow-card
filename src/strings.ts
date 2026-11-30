@@ -9,6 +9,7 @@ export const STRINGS = {
     battery: 'Battery',
     ups: 'UPS-Load',
     load: 'Load',
+    generator: 'Generator',
   },
   battery: {
     charging: 'Charging',

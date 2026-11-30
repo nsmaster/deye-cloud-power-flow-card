@@ -7,8 +7,8 @@ import { resolveOptions, validateConfig, type CardConfig, type ResolvedOptions }
 import { DEFAULT_DEMO, DEMO_SCENARIOS, demoDetail, isDemoScenario } from './demo';
 import { flowDirection, type FlowDirection } from './flow';
 import { formatDateTime, formatEnergy, formatPercent, formatPower, type FormattedValue, type HaLocale } from './format';
-import { batteryIcon, checkMark, clockIcon, crossMark, gridIcon, inverterIcon, loadIcon, pvIcon, upsIcon } from './icons';
-import { GRID_BADGE, GRID_BADGE_RADIUS, INVERTER_RADIUS, INVERTER_SIZE, NODE_POS, NODE_SIZE, VIEW, type LineId } from './layout';
+import { batteryIcon, checkMark, clockIcon, crossMark, generatorIcon, gridIcon, inverterIcon, loadIcon, pvIcon, upsIcon } from './icons';
+import { GRID_BADGE, GRID_BADGE_RADIUS, INVERTER_RADIUS, INVERTER_SIZE, NODE_POS, NODE_SIZE, VIEW, linePoints, type LineId } from './layout';
 import { batteryState, entityId, presence, readData, socLevel, trackedEntityIds, type PowerFlowData, type Presence } from './model';
 import { PANEL_ROWS, buildPanel, type PanelRow, type RowSource } from './panels';
 import type { NodeId } from './config';
@@ -210,16 +210,21 @@ export class DeyeCloudPowerFlowCard extends LitElement {
       battery: flowDirection(data.battery, 'bidirectional', min),
       ups: flowDirection(data.ups, 'sink', min),
       load: flowDirection(data.load, 'sink', min, !offGrid),
+      generator: flowDirection(data.generator ?? null, 'source', min),
     };
     const power = (w: number | null) => formatPower(w, locale, o.showSign);
     const present = this._presence;
-    const visible = (id: LineId) => !o.hidden[id] && (present?.[id] ?? true);
+    // The generator is opt-in: shown only when configured (or when a demo scenario has one).
+    const visible = (id: LineId) =>
+      !o.hidden[id] && (id === 'generator' ? (present?.generator ?? data.generator !== undefined) : (present?.[id] ?? true));
+    const withGenerator = visible('generator');
 
     const pv = power(data.pv);
     const grid = power(data.grid);
     const ups = power(data.ups);
     const load = power(data.load);
     const battery = power(data.battery);
+    const generator = power(data.generator ?? null);
     const soc = formatPercent(data.soc, locale);
     const bState = STRINGS.battery[batteryState(data.battery, min)];
     const level = socLevel(data.soc, o.socWarning, o.socCritical);
@@ -243,7 +248,7 @@ export class DeyeCloudPowerFlowCard extends LitElement {
           </g>`;
     const socText = svg`<text class="soc" x=${batteryPos.x} y=${batteryPos.y - 4.5}>${soc.value}${soc.unit}</text>`;
 
-    const lineIds: LineId[] = ['pv', 'grid', 'battery', 'ups', 'load'];
+    const lineIds: LineId[] = ['pv', 'grid', 'battery', 'ups', 'load', 'generator'];
 
     // A node opens a panel only if it has rows; UPS has none, as in the app.
     const rows: Partial<Record<NodeId, PanelRow[]>> = {};
@@ -269,7 +274,9 @@ export class DeyeCloudPowerFlowCard extends LitElement {
         role="group"
         aria-label=${STRINGS.cardName}
       >
-        ${lineIds.filter(visible).map((id) => renderLine(id, flows[id], id === 'load' && offGrid))}
+        ${lineIds
+          .filter(visible)
+          .map((id) => renderLine(id, linePoints(id, withGenerator), flows[id], id === 'load' && offGrid))}
         ${gridBadge}
         ${visible('pv')
           ? renderNode({
@@ -281,6 +288,18 @@ export class DeyeCloudPowerFlowCard extends LitElement {
               ...interactive('pv'),
               dim: data.pv === null || data.pv <= 0 || data.pv < min,
               ariaLabel: `${o.names.pv}: ${valueLabel(pv)}`,
+            })
+          : nothing}
+        ${withGenerator
+          ? renderNode({
+              id: 'generator',
+              icon: generatorIcon,
+              haIcon: o.icons.generator,
+              value: generator,
+              caption: o.names.generator,
+              ...interactive('generator'),
+              dim: data.generator === null || data.generator === undefined || data.generator <= 0 || data.generator < min,
+              ariaLabel: `${o.names.generator}: ${valueLabel(generator)}`,
             })
           : nothing}
         ${visible('grid')

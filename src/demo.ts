@@ -101,6 +101,28 @@ export const DEMO_SCENARIOS = {
       stale: false,
     },
   },
+  /** Night, grid outage, battery charged by a generator (Deye Cloud screenshot, 30.11.2026 21:10). */
+  generator: {
+    label: 'Generator charging, grid outage',
+    data: {
+      pv: 0,
+      grid: 0,
+      battery: -3780,
+      soc: 16,
+      ups: 721,
+      load: 0,
+      generator: 4930,
+      gridOnline: false,
+      productionToday: 1.2,
+      lastUpdated: at(21, 10),
+      stale: false,
+    },
+    details: {
+      'generator.voltage': [229.8, 'V'],
+      'generator.frequency': [50.1, 'Hz'],
+      'generator.energy_today': [6.4, 'kWh'],
+    },
+  },
   low_battery: {
     label: 'Low battery',
     data: {

@@ -1,8 +1,8 @@
 import { solarmanEntities } from './presets/solarman';
 
-export type NodeId = 'pv' | 'grid' | 'inverter' | 'battery' | 'ups' | 'load';
+export type NodeId = 'pv' | 'grid' | 'inverter' | 'battery' | 'ups' | 'load' | 'generator';
 
-export const NODE_IDS: readonly NodeId[] = ['pv', 'grid', 'inverter', 'battery', 'ups', 'load'];
+export const NODE_IDS: readonly NodeId[] = ['pv', 'grid', 'inverter', 'battery', 'ups', 'load', 'generator'];
 
 export type ThemeMode = 'ha' | 'deye';
 
@@ -34,6 +34,7 @@ export const ENTITY_KEYS = {
   battery: ['power', 'soc', 'voltage', 'current', 'temperature', 'status', 'charge_today', 'discharge_today'],
   ups: ['power', 'voltage', 'energy_today'],
   load: ['power', 'total_power', 'energy_today', 'energy_total'],
+  generator: ['power', 'voltage', 'frequency', 'energy_today', 'energy_total'],
 } as const satisfies Record<NodeId, readonly string[]>;
 
 export type EntityKey<N extends NodeId> = (typeof ENTITY_KEYS)[N][number];
@@ -77,6 +78,7 @@ export interface CardConfig {
   battery?: BatteryConfig;
   ups?: NodeConfig;
   load?: NodeConfig;
+  generator?: NodeConfig;
 }
 
 export interface ResolvedOptions {

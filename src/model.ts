@@ -16,6 +16,8 @@ export interface PowerFlowData {
   soc: number | null;
   ups: number | null;
   load: number | null;
+  /** Generator port power (≥ 0 flows into the inverter). */
+  generator?: number | null;
   gridOnline: boolean | null;
   productionToday: number | null;
   lastUpdated: Date | null;
@@ -99,6 +101,7 @@ const CORE: readonly (readonly [NodeId, string])[] = [
   ['battery', 'power'],
   ['battery', 'soc'],
   ['ups', 'power'],
+  ['generator', 'power'],
 ];
 
 export function entityId(entities: EntityMap, node: NodeId, key: string): string | undefined {
@@ -149,6 +152,7 @@ export function readData(hass: HomeAssistant, entities: EntityMap, options: Read
     soc: entityNumber(get('battery', 'soc')),
     ups: power('ups'),
     load,
+    generator: power('generator'),
     gridOnline: gridOnline(get('grid', 'status'), entityNumber(get('grid', 'voltage')), options.noGridVoltage),
     productionToday: entityNumber(get('pv', 'energy_today'), 'energy'),
     lastUpdated: updated === null ? null : new Date(updated),
@@ -164,6 +168,7 @@ export interface Presence {
   soc: boolean;
   ups: boolean;
   load: boolean;
+  generator: boolean;
 }
 
 export function presence(entities: EntityMap): Presence {
@@ -176,6 +181,7 @@ export function presence(entities: EntityMap): Presence {
     soc: has('battery', 'soc'),
     ups: has('ups', 'power'),
     load: has('load', 'power') || (has('grid', 'power') && has('grid', 'inner_power')),
+    generator: has('generator', 'power'),
   };
 }
 

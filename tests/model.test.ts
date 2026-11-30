@@ -85,7 +85,7 @@ describe('readData', () => {
   const options = {
     noGridVoltage: 100,
     staleAfterS: 300,
-    invert: { pv: false, grid: false, inverter: false, battery: false, ups: false, load: false },
+    invert: { pv: false, grid: false, inverter: false, battery: false, ups: false, load: false, generator: false },
   };
   const hass = (overrides: Record<string, ReturnType<typeof state>> = {}): HomeAssistant => ({
     states: {
@@ -106,6 +106,12 @@ describe('readData', () => {
     expect(data).toMatchObject({ pv: 948, grid: 19, battery: -389, soc: 96, ups: 503, gridOnline: true, productionToday: 1.2 });
     expect(data.stale).toBe(false);
     expect(data.lastUpdated?.toISOString()).toBe('2026-11-19T12:10:00.000Z');
+  });
+
+  it('reads generator power, and leaves it null when not configured', () => {
+    expect(readData(hass(), entities, options, now).generator).toBeNull();
+    const withGen = { ...entities, generator: { power: 'sensor.gen' } };
+    expect(readData(hass({ 'sensor.gen': state('4.93', 'kW') }), withGen, options, now).generator).toBe(4930);
   });
 
   it('computes the grid-side load from CT and inverter grid port', () => {
@@ -182,6 +188,7 @@ describe('presence', () => {
       soc: false,
       ups: false,
       load: false,
+      generator: false,
     });
   });
 
@@ -192,6 +199,11 @@ describe('presence', () => {
       battery: { voltage: 'sensor.bv', current: 'sensor.bi' },
     });
     expect(p).toMatchObject({ pv: true, battery: true, soc: false, load: true });
+  });
+
+  it('shows the generator only when its power entity is configured', () => {
+    expect(presence({ generator: { voltage: 'sensor.gv' } }).generator).toBe(false);
+    expect(presence({ generator: { power: 'sensor.gen' } }).generator).toBe(true);
   });
 
   it('does not count a lone string voltage as PV', () => {

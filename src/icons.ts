@@ -39,6 +39,16 @@ export const loadIcon = svg`
   <path d="M3.9 10.6h3.8" />
 `;
 
+/** Portable generator: frame with a handle, engine slats and a control panel. */
+export const generatorIcon = svg`
+  <path d="M-7 -7.6v-3.2h14v3.2" />
+  <rect x="-11.2" y="-7.6" width="22.4" height="14.4" rx="1" />
+  <path d="M-7.6 -3.6h8M-7.6 0h8M-7.6 3.6h8" />
+  <path d="M4.2 -7.6v14.4" />
+  <path d="M7.6 -3.4v2.4M6.4 -2.2h2.4" />
+  <path d="M-8.6 6.8v3.6M8.6 6.8v3.6M-10.8 10.4h4.4M6.4 10.4h4.4" />
+`;
+
 /** Battery outline with a fill proportional to SOC; "96%" is drawn by the card above it. */
 export function batteryIcon(soc: number | null): SVGTemplateResult {
   const inner = 28;
